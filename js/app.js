@@ -60,7 +60,7 @@
   if (s.dir !== "buy") s.dir = "sell";
   if (!s.custom || typeof s.custom !== "object") s.custom = Object.assign({}, CM.PROFILES.bank);
   if (typeof s.target !== "string" || !/^[A-Z]{3,5}$/.test(s.target)) s.target = detectTarget(s.lang);
-  if (typeof s.text !== "string") s.text = L[s.lang].examples.join("\n");
+  if (typeof s.text !== "string" || Object.keys(L).some((k) => s.text === L[k].examples.join("\n"))) s.text = "";
   if (!Array.isArray(s.rates)) s.rates = [];
   s.rates = s.rates.filter((r) => r && typeof r.from === "string" && typeof r.to === "string").map((r) => ({ from: r.from, to: r.to, v: +r.v || 0, on: r.on !== false }));
   if (!s.usage || typeof s.usage !== "object" || Array.isArray(s.usage)) s.usage = {};
@@ -850,6 +850,7 @@
     if (!has) return;
     const rawLine = s.text.split("\n")[lines.indexOf(p)] || "";
     $("res-expr").textContent = rawLine.trim();
+    $("mix-note").hidden = true;
     $("res-acts").hidden = !(p.kind !== "error" && p.res && !p.res.scalar && p.res.comps.length);
     const blocks = ["comp-block", "src-block", "hist-block"];
     if (p.kind === "error") {
@@ -900,6 +901,10 @@
     setVal(money(feeOn ? f.net : f.mid, res.target));
     $("res-sub").textContent = feeOn ? t("mid") + " " + money(f.mid, res.target) : "";
     renderBreakdown(f, res.target);
+    if (flow && feeOn) {
+      $("mix-note").hidden = false;
+      $("mix-note").textContent = t(s.dir === "buy" ? "mixBuy" : "mixSell", money(Math.abs(f.foreign), res.target));
+    }
     renderComposition(res);
     const main = res.comps.filter((x) => x.c !== res.target).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
     const from = main ? main.c : (res.target === "USD" ? "EUR" : "USD");
@@ -977,9 +982,30 @@
       const col = kind === "fiat" || kind === "crypto" ? "s" + (k++ % 5 + 1) : kind;
       return { x, share, col };
     });
+    const pos = parts.reduce((a, x) => a + (x.v > 0 ? x.v : 0), 0);
+    const neg = parts.reduce((a, x) => a + (x.v < 0 ? -x.v : 0), 0);
+    if (pos && neg) {
+      const base = Math.max(pos, neg);
+      const seg = (g) => '<span class="c-' + g.col + (g.x.v < 0 ? " neg" : "") + '" style="flex:' + (Math.abs(g.x.v) / base).toFixed(4) + '"></span>';
+      const gap = (v, cls) => (v > 0 ? '<span class="gap ' + cls + '" style="flex:' + (v / base).toFixed(4) + '"></span>' : "");
+      const ins = segs.filter((g) => g.x.v > 0);
+      const outs = segs.filter((g) => g.x.v < 0);
+      $("strip").className = "strips";
+      $("strip").innerHTML =
+        '<span class="strip-lbl">' + esc(t("compIn")) + '</span><div class="strip">' + ins.map(seg).join("") + gap(neg - pos, "owed") + "</div>" +
+        '<span class="strip-lbl">' + esc(t("compOut")) + '</span><div class="strip">' + outs.map(seg).join("") + gap(pos - neg, "change") + "</div>";
+      const item = (g, of, solo) => '<li><i class="c-' + g.col + (g.x.v < 0 ? " neg" : "") + '"></i><b>' + esc(money(Math.abs(g.x.a), g.x.c)) + "</b><span>" + (solo ? "" : esc(pct(Math.abs(g.x.v) / of, 1))) + "</span></li>";
+      const head = (label, v, extra) => '<li class="hd"><b>' + esc(label) + "</b><span>" + esc(money(v, res.target) + (extra ? " · " + extra : "")) + "</span></li>";
+      const left = pos - neg;
+      $("legend").innerHTML = head(t("compIn"), pos) + ins.map((g) => item(g, pos, ins.length < 2)).join("") +
+        head(t("compOut"), neg, pct(neg / pos, 1)) + outs.map((g) => item(g, neg, outs.length < 2)).join("") +
+        '<li class="hd rest' + (left < 0 ? " owed" : "") + '"><b>' + esc(t(left < 0 ? "stillOwed" : "changeDue")) + "</b><span>" + esc(money(Math.abs(left), res.target) + " · " + pct(Math.abs(left) / pos, 1)) + "</span></li>";
+      return;
+    }
+    $("strip").className = "strip";
     $("strip").innerHTML = segs.map((g) => '<span class="c-' + g.col + (g.x.v < 0 ? " neg" : "") + '" style="flex:' + g.share.toFixed(4) + '"></span>').join("");
     $("legend").innerHTML = segs.map((g) =>
-      '<li><i class="c-' + g.col + (g.x.v < 0 ? " neg" : "") + '"></i><b>' + esc(money(g.x.a, g.x.c)) + "</b><span>" + esc((g.x.v < 0 ? "−" : "") + pct(g.share, 1)) + "</span></li>").join("");
+      '<li><i class="c-' + g.col + (g.x.v < 0 ? " neg" : "") + '"></i><b>' + esc(money(g.x.a, g.x.c)) + "</b><span>" + esc(pct(g.share, 1)) + "</span></li>").join("");
   }
 
   function quotesFor(srcs, from, to) {
@@ -1231,10 +1257,25 @@
     setTimeout(() => window.print(), 50);
   }
 
+  function renderCheat() {
+    const rows = L[s.lang].cheat || L.en.cheat;
+    $("cheat-list").innerHTML = rows.map((r, i) => {
+      const inner = '<code dir="ltr">' + esc(r[0]) + "</code><span>" + esc(r[1]) + "</span>";
+      return i < 6 ? '<li><button type="button" data-n="' + i + '">' + inner + "</button></li>" : '<li><div class="cheat-row">' + inner + "</div></li>";
+    }).join("");
+  }
+
+  function showCheat(on) {
+    $("cheat").hidden = !on;
+    $("syntax").setAttribute("aria-expanded", String(on));
+    if (on) { showExp(false); const b = $("cheat-list").querySelector("button"); if (b) b.focus(); }
+  }
+
   function showExp(on) {
     $("exp-menu").hidden = !on;
     $("export").setAttribute("aria-expanded", String(on));
     $("exp-menu").querySelector('[data-x="wallet"]').disabled = !s.wallet.length;
+    if (on && !$("cheat").hidden) showCheat(false);
     if (on) $("exp-menu").querySelector("button").focus();
   }
 
@@ -1250,12 +1291,13 @@
     root.dir = l.dir;
     setLocale();
     document.querySelectorAll("[data-i]").forEach((el) => { el.textContent = t(el.dataset.i); });
-    $("input").placeholder = t("placeholder");
+    $("input").placeholder = L[s.lang].examples.join("\n");
     $("rail").setAttribute("aria-label", t("settings"));
     $("input").setAttribute("aria-label", t("editor"));
     $("ac").setAttribute("aria-label", t("suggestions"));
     $("ops").setAttribute("aria-label", t("ops"));
     $("var-name").placeholder = t("varName");
+    renderCheat();
     baseTitle = t("docTitle");
     if (!qExpr) document.title = baseTitle;
     const md = document.querySelector('meta[name="description"]');
@@ -1503,6 +1545,22 @@
     });
     ta.addEventListener("beforeinput", gate);
     $("export").addEventListener("click", () => showExp($("exp-menu").hidden));
+    $("syntax").addEventListener("click", () => showCheat($("cheat").hidden));
+    $("cheat-list").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-n]");
+      if (!b) return;
+      const row = (L[s.lang].cheat || L.en.cheat)[+b.dataset.n];
+      showCheat(false);
+      setTab("calc");
+      const v = ta.value;
+      const pre = v.trim() && !/\n\s*$/.test(v) ? "\n" : "";
+      insertAt(pre + row[0], v.length, v.length, true, true);
+    });
+    $("cheat").addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); showCheat(false); $("syntax").focus(); }
+    });
+    document.querySelector(".pop").addEventListener("focusout", (e) => { if (!$("cheat").hidden && !(e.relatedTarget && e.relatedTarget.closest(".pop"))) showCheat(false); });
+    document.addEventListener("pointerdown", (e) => { if (!$("cheat").hidden && !e.target.closest(".pop")) showCheat(false); });
     $("exp-menu").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-x]");
       if (!b) return;

@@ -49,7 +49,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="search" type="application/opensearchdescription+xml" title="Calcula Monetam" href="opensearch.xml">
 <link rel="stylesheet" href="css/app.css">
-<script>try{var s=JSON.parse(localStorage.getItem("cm.v1")||"{}");var t=new URLSearchParams(location.search).get("theme")||s.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"spectra":"moneta");document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem("cm.v1")||"{}");var t=new URLSearchParams(location.search).get("theme")||s.theme||"moneta";document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://emirhan76demir.github.io/calcula-monetam/#app","name":"Calcula Monetam","url":"https://emirhan76demir.github.io/calcula-monetam/","description":"Farklı para birimlerini tek satırda toplayıp çıkaran ücretsiz hesap makinesi (10 dolar - 5 euro + 3 gr altın). Birkaç kaynağın medyan kuru; makas, komisyon ve vergi dahil net tutar.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"inLanguage":["tr","en","ru","zh","es","de","fr","ar","ja","pt"],"image":"https://emirhan76demir.github.io/calcula-monetam/og-image.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"emirhan76demir","url":"https://github.com/emirhan76demir"},"featureList":["Farklı para birimleriyle tek satırda hesap","Medyan kur, 5 kaynak","Makas, komisyon, sabit ücret ve vergi dahil net tutar","Ters hesap (net)","Altın, gümüş ve ziynet altınları","Kasa (cüzdan)","10 dil, çevrimdışı çalışma"]},{"@type":"WebSite","@id":"https://emirhan76demir.github.io/calcula-monetam/#site","name":"Calcula Monetam","url":"https://emirhan76demir.github.io/calcula-monetam/","inLanguage":["tr","en","ru","zh","es","de","fr","ar","ja","pt"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://emirhan76demir.github.io/calcula-monetam/?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
 <script src="js/config.js" defer></script>
 <script src="js/i18n.js" defer></script>
@@ -126,6 +126,14 @@
           <button type="button" role="tab" id="tab-wallet" aria-controls="wallet-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg><span data-i="wallet"></span></button>
         </div>
         <span class="status" id="status" role="status"></span>
+        <div class="pop">
+          <button class="icon-btn" id="syntax" type="button" aria-expanded="false" aria-controls="cheat"><span class="q" aria-hidden="true">?</span><span class="sr" data-i="syntax"></span></button>
+          <div class="cheat" id="cheat" role="dialog" aria-labelledby="cheat-h" hidden>
+            <p class="cheat-h" id="cheat-h" data-i="syntax"></p>
+            <ul class="cheat-list" id="cheat-list"></ul>
+            <p class="cheat-hint" data-i="syntaxHint"></p>
+          </div>
+        </div>
         <div class="exp">
           <button class="icon-btn" id="export" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="exp-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg><span class="sr" data-i="export"></span></button>
           <div class="exp-menu" id="exp-menu" role="menu" hidden>
@@ -225,6 +233,7 @@
         </div>
 
         <dl class="brk" id="brk"></dl>
+        <p class="mix-note" id="mix-note" hidden></p>
 
         <div class="block" id="src-block">
           <h3 data-i="sources"></h3>

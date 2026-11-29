@@ -33,7 +33,7 @@ Calcula Monetam answers both questions together:
 
 1. Double-click `index.html` in the folder. The app opens in your browser.
 2. Rates load within a few seconds. You'll see a note such as "Rates fetched 1 min ago" at the top right of the editor.
-3. On first open the editor contains example lines. Delete them and write your own.
+3. On first open the editor is empty and shows faded example lines. They disappear as soon as you start typing.
 
 If the app is published on a website, you can install it on your phone or desktop with your browser's **Install app** option. Once installed it also works offline with the last saved rates.
 
@@ -136,6 +136,7 @@ A line starting with `#` is a note or heading; the **+ Note** button adds one an
 
 - **Quick buttons:** The USD, EUR, TRY, g gold, BTC and other buttons above the editor insert the unit at the caret. The ones you use most move to the front over time. Every other currency is in the **More…** list.
 - **Autocomplete:** Suggestions appear after a couple of letters (`do` → dollar, `go` → gold). Use the arrow keys, then **Enter** or **Tab** to insert; **Esc** closes the list. Your variables are suggested too.
+- **Syntax (?):** The **?** button at the top right of the editor lists every way of writing a calculation, with examples. Click one to add it to the editor as a new line.
 
 Insertions can be undone with **Ctrl+Z**.
 
@@ -147,7 +148,7 @@ Clicking a word with a wavy underline opens the same list.
 
 Brackets are checked too: if one is left open, the results column says "close the bracket", and you can't close a bracket that was never opened. With the caret next to a bracket, its partner is highlighted.
 
-On a phone, `+ − × ÷ ( ) %` keys appear below the unit buttons, so you don't have to switch keyboards.
+On touch screens (phones, tablets), `+ − × ÷ ( ) %` keys appear below the unit buttons, so you don't have to switch keyboards.
 
 ---
 

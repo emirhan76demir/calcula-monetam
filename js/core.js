@@ -14,7 +14,7 @@
   };
   const EXTRA_CUR = { riyal: "SAR", "suudi riyali": "SAR", "saudi riyal": "SAR", dirhem: "AED", dirham: "AED", manat: "AZN", lari: "GEL", tenge: "KZT", hryvnia: "UAH", grivna: "UAH", zloty: "PLN", forint: "HUF", rupi: "INR", rupee: "INR", won: "KRW", baht: "THB" };
   const MUL_WORDS = ["mal", "of", "times", "fois", "por", "vezes", "раз"];
-  const NET_WORDS = ["net", "netto", "neto", "нетто", "净", "صافي", "手取り"];
+  const NET_WORDS = ["net", "netto", "neto", "líquido", "liquido", "нетто", "净", "صافي", "手取り"];
   const KARAT_RE = /^(8|9|10|14|18|21|22|24)\s*(ayar|karat|carat|kt)(?![\p{L}])/iu;
   const CRYPTO = ["BTC", "ETH", "SOL", "XRP", "ADA", "DOGE", "BNB", "USDT", "USDC", "LTC", "DOT", "TRX", "AVAX", "LINK", "XLM", "TON"];
   const SYMBOLS = {

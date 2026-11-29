@@ -33,7 +33,7 @@ Calcula Monetam bu iki soruyu birlikte cevaplar:
 
 1. Klasördeki `index.html` dosyasını çift tıklayın. Uygulama tarayıcınızda açılır.
 2. Kurlar birkaç saniye içinde yüklenir. Editörün sağ üstünde "Kurlar 1 dk önce alındı" gibi bir not görürsünüz.
-3. İlk açılışta editörde örnek satırlar bulunur. Bunları silip kendi hesaplarınızı yazabilirsiniz.
+3. İlk açılışta editör boştur; içinde soluk renkte örnek satırlar görünür. Yazmaya başladığınızda kaybolurlar.
 
 Uygulama bir web sitesinde yayınlanmışsa tarayıcınızın **Uygulamayı yükle** seçeneğiyle telefonunuza ya da masaüstünüze kurabilirsiniz. Kurulduktan sonra internet olmadan da son kayıtlı kurlarla çalışır.
 
@@ -136,6 +136,7 @@ yemek: 25 eur * 5
 
 - **Hızlı butonlar:** Editörün üstündeki USD, EUR, TRY, gr altın, BTC gibi düğmeler, birimi imlecin olduğu yere ekler. En çok kullandıklarınız zamanla öne geçer. Diğer tüm birimler **Diğer…** listesindedir.
 - **Otomatik tamamlama:** Birkaç harf yazınca öneriler açılır (`do` → dolar, `al` → altın). Ok tuşlarıyla seçip **Enter** ya da **Tab** ile ekleyin, **Esc** ile kapatın. Tanımladığınız değişkenler de önerilir.
+- **Söz dizimi (?):** Editörün sağ üstündeki **?** düğmesi bütün yazım biçimlerini örnekleriyle gösterir. Bir örneğe tıklarsanız editöre yeni satır olarak eklenir.
 
 Eklemeleri **Ctrl+Z** ile geri alabilirsiniz.
 
@@ -149,7 +150,7 @@ Altı dalgalı çizgili bir sözcüğe tıklayarak da düzeltme listesini açabi
 
 Parantezler de denetlenir: açık kalan bir parantez varsa sonuç sütununda "parantezi kapatın" yazar, açılmamış bir parantez kapatılamaz. İmleç bir parantezin yanındayken eşi vurgulanır.
 
-Telefonda birim butonlarının altında `+ − × ÷ ( ) %` tuşları da bulunur; klavye değiştirmeden işlem yazabilirsiniz.
+Dokunmatik ekranlarda (telefon, tablet) birim butonlarının altında `+ − × ÷ ( ) %` tuşları da bulunur; klavye değiştirmeden işlem yazabilirsiniz.
 
 ---
 
