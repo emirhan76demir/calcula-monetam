@@ -237,6 +237,7 @@ Editörün üstündeki **Kasam** sekmesi, elindeki parayı birim birim tutar. Ö
 - **Elimdekiler:** Her birimin kalan miktarı ve değeri. Elindekinden fazla harcarsan kırmızıyla uyarılırsın.
 - **Hareketler:** Yaptığın her ekleme ve harcama, tarih ve saatiyle. Yanlış bir kaydı × ile silebilirsin.
 - **Enter tuşu:** Son kullandığın düğmeyi tekrarlar; ilk seferde **Ekle** gibi davranır. Hangisinin tekrarlanacağı renkli düğmeden anlaşılır.
+- **Hesaptan kasaya:** Hesaplar sekmesinde sağ paneldeki **Kasama ekle** ve **Kasadan harca** düğmeleri, seçili satırdaki tutarları olduğu gibi kasaya işler. Örneğin `120 eur + 3 çeyrek` satırı kasaya 120 EUR ve 3 çeyrek ekler; satırın kendisi not olarak kaydedilir.
 
 Kasan da diğer her şey gibi yalnızca tarayıcında saklanır. Toplam değer, kendi kurların dahil güncel kurlarla hesaplanır.
 

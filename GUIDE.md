@@ -235,6 +235,7 @@ The **My wallet** tab above the editor keeps track of the money you hold, curren
 - **Holdings:** what's left in each currency and its value. Spending more than you have is flagged in red.
 - **Activity:** every addition and spend with its date and time. Remove a mistaken entry with ×.
 - **Enter key:** repeats the last button you used; the first time it acts as **Add**. The highlighted button shows which one Enter will use.
+- **From a calculation:** On the Calculations tab, **Add to wallet** and **Spend from wallet** in the right panel record the amounts on the selected line as they are. For example `120 eur + 3 çeyrek` adds 120 EUR and 3 quarter gold coins; the line itself is saved as the note.
 
 Like everything else, your wallet is stored only in your browser. The total uses current rates, including your own.
 

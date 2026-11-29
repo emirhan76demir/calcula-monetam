@@ -213,6 +213,10 @@
         <p class="res-label" id="res-label"></p>
         <p class="res-val" id="res-val"></p>
         <p class="res-sub" id="res-sub"></p>
+        <div class="res-acts" id="res-acts" hidden>
+          <button type="button" class="tool" id="to-wallet" data-k="toWallet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg><span data-i="toWallet"></span></button>
+          <button type="button" class="tool" id="from-wallet" data-k="fromWallet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-minus"/></svg><span data-i="fromWallet"></span></button>
+        </div>
 
         <div class="block" id="comp-block">
           <h3 data-i="composition"></h3>
@@ -237,6 +241,13 @@
     <section class="about" lang="tr" dir="ltr" aria-labelledby="about-h">
       <h2 id="about-h">Farklı para birimleriyle tek satırda hesap</h2>
       <p>Calcula Monetam, dolar, euro, TL ve altın gibi farklı para birimlerini aynı satırda toplayıp çıkarabildiğiniz ücretsiz bir hesap makinesidir: <code>10 dolar - 5 euro + 3 gr altın</code> yazın, sonucu istediğiniz birimde görün. Kurları birkaç ücretsiz kaynaktan alır, medyan kuru kullanır ve makas, komisyon ve vergi dahil eline geçecek net tutarı gösterir. Gram, çeyrek ve yarım altın, gümüş ve kripto da hesaplanır.</p>
+      <h3 class="about-sub">Nasıl çalışır?</h3>
+      <ol class="about-steps">
+        <li><b>Yazın</b><span>Tutarı ve birimi yazın: dolar, euro, TL, gram altın, çeyrek, bitcoin. Satırları <code>+ − × ÷</code> ile birleştirin.</span></li>
+        <li><b>Kurlar karşılaştırılır</b><span>Avrupa Merkez Bankası, TCMB ve diğer ücretsiz kaynakların kurları alınır, aralarındaki ortanca değer kullanılır.</span></li>
+        <li><b>Net tutarı görün</b><span>Makas, komisyon, sabit ücret ve vergi düşülünce eline geçecek ya da ödeyeceğin tutar hesaplanır.</span></li>
+      </ol>
+      <h3 class="about-sub">Örnekler</h3>
       <ul>
         <li><a href="?q=10+dolar+-+5+euro"><code>10 dolar - 5 euro</code></a></li>
         <li><a href="?q=3+%C3%A7eyrek+%2B+1+yar%C4%B1m+alt%C4%B1n+ka%C3%A7+euro"><code>3 çeyrek + 1 yarım altın kaç euro</code></a></li>

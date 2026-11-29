@@ -9,10 +9,11 @@
 
   const THEMES = { moneta: "Moneta", tabula: "Tabula", spectra: "Spectra", tessera: "Tessera", pura: "Pura" };
   const THEME_COLOR = { moneta: "#10302A", tabula: "#0E0E0F", spectra: "#1C1F22", tessera: "#1B2A52", pura: "#FFFFFF" };
+  const OBSOLETE = ["ZWL", "SLL", "HRK", "ANG"];
   const FAV = ["TRY", "USD", "EUR", "GBP", "CHF", "JPY", "CNY", "RUB", "GAU", "GAG", "BTC", "ETH"];
   const REGION = { TR: "TRY", US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", IN: "INR", MX: "MXN", AR: "ARS", CO: "COP", CL: "CLP", BR: "BRL", AE: "AED", EG: "EGP", SA: "SAR", MA: "MAD", CH: "CHF", TW: "TWD", HK: "HKD", JP: "JPY", CN: "CNY", RU: "RUB", UA: "UAH", KZ: "KZT", PL: "PLN", SE: "SEK", NO: "NOK", DK: "DKK" };
   const LANG_TARGET = { tr: "TRY", en: "USD", ru: "RUB", zh: "CNY", es: "EUR", de: "EUR", fr: "EUR", ar: "SAR", ja: "JPY", pt: "BRL" };
-  const CRYPTO_NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", DOGE: "Dogecoin", BNB: "BNB", USDT: "Tether", USDC: "USD Coin", LTC: "Litecoin", DOT: "Polkadot", TRX: "TRON", AVAX: "Avalanche", LINK: "Chainlink", XLM: "Stellar", TON: "Toncoin" };
+  const CRYPTO_NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "Ripple", ADA: "Cardano", DOGE: "Dogecoin", BNB: "Binance Coin", USDT: "Tether", USDC: "USD Coin", LTC: "Litecoin", DOT: "Polkadot", TRX: "TRON", AVAX: "Avalanche", LINK: "Chainlink", XLM: "Stellar", TON: "Toncoin" };
   const PROFILE_KEYS =["mid", "bank", "office", "card", "crypto", "custom"];
   const FEE_KEYS = ["spread", "commission", "fixed", "tax"];
 
@@ -22,6 +23,8 @@
   };
 
   function detectLang() {
+    const ua = navigator.userAgent || "";
+    if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|embedly|preview/i.test(ua)) return own(L, root.lang) ? root.lang : "tr";
     const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
     for (const l of list) { const c = String(l).slice(0, 2).toLowerCase(); if (L[c]) return c; }
     return "en";
@@ -44,7 +47,7 @@
     theme: own(THEMES, root.dataset.theme) ? root.dataset.theme : "moneta",
     target: detectTarget(lang0),
     dir: "sell",
-    profile: "bank",
+    profile: "mid",
     custom: Object.assign({}, CM.PROFILES.bank),
     text: null
   }, saved);
@@ -85,7 +88,7 @@
   let savedText = s.text;
   let keepLang = urlLang && own(L, saved.lang) && saved.lang !== urlLang ? saved.lang : null;
   let qExpr = "";
-  const baseTitle = document.title;
+  let baseTitle = document.title;
   const ac = { open: false, items: [], idx: 0, start: 0, end: 0 };
   const canvas = document.createElement("canvas").getContext("2d");
   const CHIP_BASE = ["USD", "EUR", "GBP", "TRY", "CHF", "JPY", "RUB", "CNY"];
@@ -152,6 +155,8 @@
     if (c === "GAU") return t("gramGold");
     if (c === "GAG") return t("gramSilver");
     if (CRYPTO_NAMES[c]) return CRYPTO_NAMES[c];
+    const nm = L[s.lang].names || {};
+    if (nm[c]) return nm[c];
     try { const n = dn && dn.of(c); return n && n !== c ? n : c; } catch (e) { return c; }
   }
 
@@ -210,7 +215,7 @@
 
   function availCodes() {
     if (Object.keys(merged.R).length < 2) return new Set(FAV);
-    return new Set([...(merged.fiat || [])].concat(CM.CRYPTO, ["GAU", "GAG", "XAU", "XAG"], Object.keys(CM.COINS)).filter((c) => merged.R[c]));
+    return new Set([...(merged.fiat || [])].concat(CM.CRYPTO, ["GAU", "GAG", "XAU", "XAG"], Object.keys(CM.COINS)).filter((c) => merged.R[c] && !OBSOLETE.includes(c)));
   }
 
   function codeText(c) {
@@ -222,6 +227,9 @@
     const avail = availCodes();
     if (selected) avail.add(selected);
     const fav = FAV.filter((c) => avail.has(c));
+    const gold = ["XAU", "XAG", "CEY", "YAR", "TAM", "ATA", "GRE"].filter((c) => avail.has(c) && !fav.includes(c));
+    const at = fav.indexOf("GAG") >= 0 ? fav.indexOf("GAG") + 1 : fav.length;
+    fav.splice(at, 0, ...gold);
     const rest = [...avail].filter((c) => !fav.includes(c)).sort();
     const opt = (c) => '<option value="' + esc(c) + '">' + esc(short ? codeLabel(c) : codeText(c)) + "</option>";
     return fav.map(opt).join("") + (rest.length ? "<option disabled>──────</option>" + rest.map(opt).join("") : "");
@@ -813,6 +821,26 @@
   }
 
   let lastVal = "";
+  function toWallet(sign, btn) {
+    evalAll();
+    const p = pickLine();
+    if (!p || p.kind === "error" || !p.res || p.res.scalar) return;
+    const n = (s.text.split("\n")[lines.indexOf(p)] || "").trim().slice(0, 60);
+    let k = 0;
+    p.res.comps.forEach((x) => {
+      const a = sign * x.a;
+      if (!isFinite(a) || !a) return;
+      s.wallet.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + k++, t: Date.now(), c: x.c, a, n });
+    });
+    if (!k) return;
+    s.walletLast = sign;
+    save();
+    const lbl = btn.querySelector("span");
+    lbl.textContent = t(sign > 0 ? "walletAdded" : "walletSpent");
+    btn.classList.add("done");
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { lbl.textContent = t(btn.dataset.k); btn.classList.remove("done"); }, 1600);
+  }
   function renderResult() {
     const p = pickLine();
     if (ac.open && p && p.kind === "error" && p === lines[active]) return;
@@ -822,6 +850,7 @@
     if (!has) return;
     const rawLine = s.text.split("\n")[lines.indexOf(p)] || "";
     $("res-expr").textContent = rawLine.trim();
+    $("res-acts").hidden = !(p.kind !== "error" && p.res && !p.res.scalar && p.res.comps.length);
     const blocks = ["comp-block", "src-block", "hist-block"];
     if (p.kind === "error") {
       const waiting = p.err.k === "rate" && Object.keys(merged.R).length < 2;
@@ -1227,6 +1256,10 @@
     $("ac").setAttribute("aria-label", t("suggestions"));
     $("ops").setAttribute("aria-label", t("ops"));
     $("var-name").placeholder = t("varName");
+    baseTitle = t("docTitle");
+    if (!qExpr) document.title = baseTitle;
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.content = t("docDesc");
     $("report").hidden = !/^https:\/\//.test(CFG.issuesUrl || "");
     if (!$("report").hidden) $("report").href = reportHref("");
     $("var-name").setAttribute("aria-label", t("varName"));
@@ -1704,6 +1737,8 @@
       $("f-" + k).addEventListener("blur", fillFees);
     });
     $("refresh").addEventListener("click", refresh);
+    $("to-wallet").addEventListener("click", (e) => toWallet(1, e.currentTarget));
+    $("from-wallet").addEventListener("click", (e) => toWallet(-1, e.currentTarget));
     $("copy").addEventListener("click", async () => {
       await copyText($("res-val").textContent);
       flash($("copy"), t("copied"));
