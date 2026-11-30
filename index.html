@@ -127,7 +127,7 @@
         </div>
         <span class="status" id="status" role="status"></span>
         <div class="pop">
-          <button class="icon-btn" id="syntax" type="button" aria-expanded="false" aria-controls="cheat"><span class="q" aria-hidden="true">?</span><span class="sr" data-i="syntax"></span></button>
+          <button class="icon-btn syn" id="syntax" type="button" aria-expanded="false" aria-controls="cheat"><span class="q" aria-hidden="true">?</span><span class="syn-txt" data-i="syntaxLabel" aria-hidden="true"></span><span class="sr" data-i="syntax"></span></button>
           <div class="cheat" id="cheat" role="dialog" aria-labelledby="cheat-h" hidden>
             <p class="cheat-h" id="cheat-h" data-i="syntax"></p>
             <ul class="cheat-list" id="cheat-list"></ul>
@@ -211,6 +211,7 @@
     <section class="result" id="result" aria-live="polite">
       <div class="empty" id="empty">
         <h2 data-i="emptyTitle"></h2>
+        <div class="ex-chips" id="ex-chips"></div>
         <p data-i="emptyBody"></p>
       </div>
       <div class="res" id="res" hidden>
@@ -221,6 +222,10 @@
         <p class="res-label" id="res-label"></p>
         <p class="res-val" id="res-val"></p>
         <p class="res-sub" id="res-sub"></p>
+        <div class="tip" id="tip" hidden>
+          <p data-i="tipCurrency"></p>
+          <button type="button" id="tip-x"><span aria-hidden="true">×</span><span class="sr" data-i="tipClose"></span></button>
+        </div>
         <div class="res-acts" id="res-acts" hidden>
           <button type="button" class="tool" id="to-wallet" data-k="toWallet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg><span data-i="toWallet"></span></button>
           <button type="button" class="tool" id="from-wallet" data-k="fromWallet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-minus"/></svg><span data-i="fromWallet"></span></button>

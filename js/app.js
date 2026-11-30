@@ -88,6 +88,7 @@
   let savedText = s.text;
   let keepLang = urlLang && own(L, saved.lang) && saved.lang !== urlLang ? saved.lang : null;
   let qExpr = "";
+  let tipLine = null;
   let baseTitle = document.title;
   const ac = { open: false, items: [], idx: 0, start: 0, end: 0 };
   const canvas = document.createElement("canvas").getContext("2d");
@@ -848,6 +849,10 @@
     $("empty").hidden = has;
     $("res").hidden = !has;
     if (!has) return;
+    const foreign = p.kind !== "error" && !!p.res && !p.res.scalar && p.res.comps.some((x) => x.c !== p.target);
+    if (!foreign || tipLine !== active) tipLine = null;
+    if (foreign && !s.tipSeen && tipLine === null) { tipLine = active; s.tipSeen = true; save(); }
+    $("tip").hidden = tipLine === null;
     const rawLine = s.text.split("\n")[lines.indexOf(p)] || "";
     $("res-expr").textContent = rawLine.trim();
     $("mix-note").hidden = true;
@@ -1285,12 +1290,13 @@
       const inner = '<code dir="ltr">' + esc(r[0]) + "</code><span>" + esc(r[1]) + "</span>";
       return i < 6 ? '<li><button type="button" data-n="' + i + '">' + inner + "</button></li>" : '<li><div class="cheat-row">' + inner + "</div></li>";
     }).join("");
+    $("ex-chips").innerHTML = rows.slice(0, 3).map((r, i) => '<button type="button" class="tool" data-e="' + i + '">' + esc(r[0]) + "</button>").join("");
   }
 
   function showCheat(on) {
     $("cheat").hidden = !on;
     $("syntax").setAttribute("aria-expanded", String(on));
-    if (on) { showExp(false); const b = $("cheat-list").querySelector("button"); if (b) b.focus(); }
+    if (on) { showExp(false); $("syntax").classList.remove("nudge"); const b = $("cheat-list").querySelector("button"); if (b) b.focus(); }
   }
 
   function showExp(on) {
@@ -1568,6 +1574,13 @@
     ta.addEventListener("beforeinput", gate);
     $("export").addEventListener("click", () => showExp($("exp-menu").hidden));
     $("syntax").addEventListener("click", () => showCheat($("cheat").hidden));
+    $("ex-chips").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-e]");
+      if (!b) return;
+      setTab("calc");
+      insertAt((L[s.lang].cheat || L.en.cheat)[+b.dataset.e][0], 0, 0, true, true);
+    });
+    $("tip-x").addEventListener("click", () => { tipLine = null; $("tip").hidden = true; });
     $("cheat-list").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-n]");
       if (!b) return;
@@ -1861,6 +1874,12 @@
     fillStatic();
     $("input").value = s.text;
     bind();
+    if (!s.synSeen) {
+      s.synSeen = true;
+      save();
+      $("syntax").classList.add("nudge");
+      setTimeout(() => $("syntax").classList.remove("nudge"), 5000);
+    }
     renderAll();
     setTab(s.tab);
     if (s.tab === "calc" && (fromQuery || matchMedia("(min-width: 761px)").matches)) {

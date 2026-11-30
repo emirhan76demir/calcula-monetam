@@ -1,0 +1,52 @@
+{
+  "tr": {
+    "syntaxLabel": "Nasıl yazılır?",
+    "tipCurrency": "Bankanın ya da büronun kurunu biliyorsan Kendi kurların bölümüne gir; hesap o kurla yapılır.",
+    "tipClose": "Kapat"
+  },
+  "en": {
+    "syntaxLabel": "How to write?",
+    "tipCurrency": "If you know your bank's or exchange office's rate, enter it under Your rates; the calculation uses that rate.",
+    "tipClose": "Close"
+  },
+  "ru": {
+    "syntaxLabel": "Как писать?",
+    "tipCurrency": "Если знаете курс банка или обменника, укажите его в разделе «Ваши курсы»; расчёт идёт по этому курсу.",
+    "tipClose": "Закрыть"
+  },
+  "zh": {
+    "syntaxLabel": "怎么写？",
+    "tipCurrency": "如果你知道银行或兑换处的汇率，请在“您的汇率”中输入，计算将按该汇率进行。",
+    "tipClose": "关闭"
+  },
+  "es": {
+    "syntaxLabel": "¿Cómo se escribe?",
+    "tipCurrency": "Si conoces el tipo de cambio de tu banco o casa de cambio, introdúcelo en Tus tipos; el cálculo usa ese tipo.",
+    "tipClose": "Cerrar"
+  },
+  "de": {
+    "syntaxLabel": "So schreibst du es",
+    "tipCurrency": "Wenn du den Kurs deiner Bank oder Wechselstube kennst, trage ihn unter „Ihre Kurse“ ein; die Rechnung nutzt diesen Kurs.",
+    "tipClose": "Schließen"
+  },
+  "fr": {
+    "syntaxLabel": "Comment écrire ?",
+    "tipCurrency": "Si vous connaissez le taux de votre banque ou de votre bureau de change, saisissez-le dans « Vos taux » ; le calcul utilise ce taux.",
+    "tipClose": "Fermer"
+  },
+  "ar": {
+    "syntaxLabel": "كيف أكتب؟",
+    "tipCurrency": "إذا كنت تعرف سعر البنك أو مكتب الصرافة، فأدخله في «أسعارك»، فالحساب يتم بهذا السعر.",
+    "tipClose": "إغلاق"
+  },
+  "ja": {
+    "syntaxLabel": "書き方",
+    "tipCurrency": "銀行や両替所のレートが分かっていれば「あなたのレート」に入力してください。計算はそのレートで行われます。",
+    "tipClose": "閉じる"
+  },
+  "pt": {
+    "syntaxLabel": "Como escrever?",
+    "tipCurrency": "Se você souber a cotação do seu banco ou casa de câmbio, informe-a em «Suas cotações»; o cálculo usa essa cotação.",
+    "tipClose": "Fechar"
+  }
+}
