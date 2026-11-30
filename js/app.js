@@ -851,6 +851,7 @@
     const rawLine = s.text.split("\n")[lines.indexOf(p)] || "";
     $("res-expr").textContent = rawLine.trim();
     $("mix-note").hidden = true;
+    $("calc").hidden = true;
     $("res-acts").hidden = !(p.kind !== "error" && p.res && !p.res.scalar && p.res.comps.length);
     const blocks = ["comp-block", "src-block", "hist-block"];
     if (p.kind === "error") {
@@ -968,6 +969,24 @@
       rows.push([t(s.dir === "buy" ? "net_buy" : "net_sell"), money(f.net, code), "net"]);
     }
     $("brk").innerHTML = rows.map((r) => '<div class="' + (r[2] || "") + '"><dt>' + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("");
+    if (f.cost) renderCalc(f, code, fe);
+  }
+
+  function renderCalc(f, code, fe) {
+    const m = (v) => money(v, code);
+    const buy = s.dir === "buy";
+    const sg = buy ? "+" : "−";
+    const F = Math.abs(f.foreign);
+    const steps = [t("calcBase") + ": " + m(F)];
+    if (f.spread) steps.push(t("spread") + ": " + m(f.spreadBase) + " × " + pct(fe.spread / 100) + " ÷ 2 = " + m(f.spread));
+    if (f.commission) {
+      const base = f.spread ? "(" + m(F) + " " + sg + " " + m(f.spread) + ")" : m(F);
+      steps.push(t("commission") + ": " + base + " × " + pct(fe.commission / 100) + " = " + m(f.commission));
+    }
+    if (f.tax) steps.push(t("tax") + ": " + m(F) + " × " + pct(fe.tax / 100) + " = " + m(f.tax));
+    if (f.fixed) steps.push(t("fixed") + ": " + m(f.fixed));
+    steps.push(t(buy ? "net_buy" : "net_sell") + ": " + m(f.mid) + " " + sg + " " + m(f.cost) + " = " + m(f.net));
+    $("calc-steps").innerHTML = steps.map((x) => "<li>" + esc(x) + "</li>").join("");
   }
 
   function renderComposition(res) {
