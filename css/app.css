@@ -771,7 +771,7 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .cheat-hint { margin: 8px 8px 0; font-size: 12px; color: var(--muted); }
 .mix-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .mix-note[hidden] { display: none; }
-.syn { width: auto; padding-inline: 8px; gap: 6px; }
+.syn { display: inline-flex; align-items: center; width: auto; padding-inline: 8px 10px; gap: 6px; }
 .syn-txt { font-size: 13px; white-space: nowrap; color: var(--muted); }
 .syn.nudge { animation: syn-ring 1.6s ease-out 3; }
 @keyframes syn-ring {
@@ -798,6 +798,7 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .sheet-btn { display: inline-flex; align-items: center; gap: 2px; max-width: 11rem; height: 30px; padding-inline: 10px 6px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font-size: 13.5px; cursor: pointer; transition: border-color .15s, color .15s; }
 .sheet-btn:hover, .sheet-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--ink); }
 .sheet-btn.solo { width: 30px; padding: 0; justify-content: center; }
+.sheet-btn.solo .sheet-name { display: none; }
 .sheet-btn svg { flex: none; width: 15px; height: 15px; transform: rotate(90deg); }
 .sheet-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-theme="tabula"] .sheet-btn, [data-theme="tessera"] .sheet-btn { border-radius: var(--radius); }
@@ -917,6 +918,8 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .stick, .dock { display: none; }
 
 @media (max-width: 1180px) {
+  .syn { width: 36px; padding: 0; gap: 0; justify-content: center; }
+  .syn-txt { display: none; }
   .work { grid-template-columns: minmax(0, 1fr); }
   .work { grid-template-rows: none; }
   .work > .editor, .work > .result, .work > .about { grid-column: 1; grid-row: auto; }
@@ -926,7 +929,8 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
 }
 
 @media (max-width: 760px) {
-  .cheat { position: fixed; inset-inline: 16px; top: 72px; width: auto; max-height: calc(100vh - 96px); overflow-y: auto; }
+  .cheat { position: fixed; inset-inline: 16px; top: 72px; width: auto; max-height: calc(100vh - 156px); overflow-y: auto; z-index: 28; }
+  .tabs { display: none; }
   .app { grid-template-columns: minmax(0, 1fr); }
   .bar {
     display: flex;
@@ -980,15 +984,14 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
   .sheets { position: static; margin-inline-start: -2px; }
   .sheet-menu { top: 46px; inset-inline: 0 auto; }
   .sheet-btn { max-width: 7.5rem; height: 32px; }
-  .sheet-btn.solo { width: 32px; }
-  .hist-menu { position: fixed; inset-inline: 16px; top: auto; bottom: max(16px, env(safe-area-inset-bottom)); width: auto; }
+  .sheet-btn.solo { width: auto; padding-inline: 10px 6px; }
+  .sheet-btn.solo .sheet-name { display: inline; }
+  .hist-menu { position: fixed; inset-inline: 16px; top: auto; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px); width: auto; z-index: 28; }
   .w-form { grid-template-columns: 1fr 1fr; }
   .w-form .w-note { grid-column: 1 / -1; order: 3; }
   .w-btn { height: 46px; }
   .w-hist time { font-size: 12px; }
   .chip { height: 34px; }
-  .syn { width: 36px; padding: 0; gap: 0; }
-  .syn-txt { display: none; }
   .ed-band { inset-inline: -8px; }
   .about { margin: 24px 16px 32px; }
   .about-steps { grid-template-columns: 1fr; }
@@ -1026,7 +1029,7 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
 }
 
 @media print {
-  .rail, .bar, .icon-btn, .exp, .sheets, .help, .ed-tools, .about, .chips, .ops, .tabs, .status, .ed-band, .ac { display: none !important; }
+  .rail, .bar, .icon-btn, .exp, .sheets, .help, .ed-tools, .about, .chips, .ops, .tabs, .status, .ed-band, .ac, .stick, .dock, .tip, .ex-chips, .hist, .pop, .fold-x { display: none !important; }
   .print-meta { display: block; margin: 0 0 12px; font-size: 12px; color: #555; }
   .app, .work { display: block; }
   .result { position: static; height: auto; border: 0; }

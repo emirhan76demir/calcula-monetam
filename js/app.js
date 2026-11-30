@@ -755,7 +755,7 @@
   function renderSheets() {
     const many = s.sheets.length > 1;
     const sh = curSheet();
-    $("sheet-name").textContent = many ? sheetName(sh) : "";
+    $("sheet-name").textContent = sheetName(sh);
     $("sheet-btn").classList.toggle("solo", !many);
     $("sheet-btn").title = t("sheets");
     $("sheet-list").innerHTML = s.sheets.map((x) =>
@@ -1140,19 +1140,21 @@
 
   function renderCalc(f, code, fe) {
     const m = (v) => money(v, code);
+    const clampP = (v) => (isFinite(+v) ? Math.min(100, Math.max(0, +v)) : 0) / 100;
     const buy = s.dir === "buy";
     const sg = buy ? "+" : "−";
     const F = Math.abs(f.foreign);
     const steps = [t("calcBase") + ": " + m(F)];
-    if (f.spread) steps.push(t("spread") + ": " + m(f.spreadBase) + " × " + pct(fe.spread / 100) + " ÷ 2 = " + m(f.spread));
+    if (f.spread) steps.push(t("spread") + ": " + m(f.spreadBase) + " × " + pct(clampP(fe.spread)) + " ÷ 2 = " + m(f.spread));
     if (f.commission) {
       const base = f.spread ? "(" + m(F) + " " + sg + " " + m(f.spread) + ")" : m(F);
-      steps.push(t("commission") + ": " + base + " × " + pct(fe.commission / 100) + " = " + m(f.commission));
+      steps.push(t("commission") + ": " + base + " × " + pct(clampP(fe.commission)) + " = " + m(f.commission));
     }
-    if (f.tax) steps.push(t("tax") + ": " + m(F) + " × " + pct(fe.tax / 100) + " = " + m(f.tax));
+    if (f.tax) steps.push(t("tax") + ": " + m(F) + " × " + pct(clampP(fe.tax)) + " = " + m(f.tax));
     if (f.fixed) steps.push(t("fixed") + ": " + m(f.fixed));
     steps.push(t(buy ? "net_buy" : "net_sell") + ": " + m(f.mid) + " " + sg + " " + m(f.cost) + " = " + m(f.net));
     $("calc-steps").innerHTML = steps.map((x) => "<li>" + esc(x) + "</li>").join("");
+    $("calc").hidden = false;
   }
 
   function renderComposition(res) {
