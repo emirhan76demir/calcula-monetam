@@ -244,19 +244,19 @@
         </details>
         <p class="mix-note" id="mix-note" hidden></p>
 
-        <div class="block" id="src-block">
+        <div class="block fold" id="src-block" data-fold="src">
           <h3 data-i="sources"></h3>
           <div class="src-list" id="src-list"></div>
           <button type="button" class="add-btn ghost" id="own-edit"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg><span data-i="ownEdit"></span></button>
         </div>
 
-        <div class="block" id="hist-block">
+        <div class="block fold" id="hist-block" data-fold="hist">
           <div class="block-head"><h3 data-i="history"></h3><span id="hist-chg"></span></div>
           <div class="chart" id="chart"></div>
         </div>
       </div>
     </section>
-    <section class="about" lang="tr" dir="ltr" aria-labelledby="about-h">
+    <section class="about fold" data-fold="about" lang="tr" dir="ltr" aria-labelledby="about-h">
       <h2 id="about-h">Farklı para birimleriyle tek satırda hesap</h2>
       <p>Calcula Monetam, dolar, euro, TL ve altın gibi farklı para birimlerini aynı satırda toplayıp çıkarabildiğiniz ücretsiz bir hesap makinesidir: <code>10 dolar - 5 euro + 3 gr altın</code> yazın, sonucu istediğiniz birimde görün. Kurları birkaç ücretsiz kaynaktan alır, medyan kuru kullanır ve makas, komisyon ve vergi dahil eline geçecek net tutarı gösterir. Gram, çeyrek ve yarım altın, gümüş ve kripto da hesaplanır.</p>
       <h3 class="about-sub">Nasıl çalışır?</h3>
@@ -275,6 +275,11 @@
     </section>
   </main>
 </div>
+<button class="stick" id="stick" type="button" hidden><span id="stick-l"></span><b id="stick-v"></b></button>
+<nav class="dock" id="dock">
+  <button type="button" data-tab="calc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calc"/></svg><span data-i="editor"></span></button>
+  <button type="button" data-tab="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wallet"/></svg><span data-i="wallet"></span></button>
+</nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mark" viewBox="0 0 32 32"><path d="M16 7.34A10 10 0 0 1 16 24.66A10 10 0 0 1 16 7.34Z" style="fill:var(--accent)"/><circle cx="11" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -285,6 +290,7 @@
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M5 7.5V7a2 2 0 0 1 2-2h9.5a1.5 1.5 0 0 1 1.5 1.5V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20.5 11.5h-4a2 2 0 0 0 0 4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16.75" cy="13.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 8h7M9 12.5h.01M12 12.5h.01M15 12.5h.01M9 16h.01M12 16h.01M15 16h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
