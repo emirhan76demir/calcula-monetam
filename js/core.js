@@ -585,17 +585,19 @@
     const F = Math.abs(foreign);
     const out = { mid: res.total, foreign, spread: 0, commission: 0, fixed: 0, tax: 0, cost: 0, net: res.total, pct: 0 };
     if (!F) return out;
-    const s = Math.max(0, +fees.spread || 0) / 100;
-    const c = Math.max(0, +fees.commission || 0) / 100;
-    const t = Math.max(0, +fees.tax || 0) / 100;
+    const rate = (v) => { const n = +v; return isFinite(n) ? Math.min(100, Math.max(0, n)) / 100 : 0; };
+    const s = rate(fees.spread);
+    const c = rate(fees.commission);
+    const t = rate(fees.tax);
     const S = Math.abs(res.comps.filter((x) => x.c !== res.target && !x.own).reduce((a, x) => a + x.v, 0));
     out.spreadBase = S;
     out.spread = (S * s) / 2;
     out.commission = dir === "buy" ? (F + out.spread) * c : (F - out.spread) * c;
     out.tax = F * t;
-    out.fixed = Math.max(0, +fees.fixed || 0);
+    const fx = +fees.fixed;
+    out.fixed = isFinite(fx) ? Math.max(0, fx) : 0;
     out.cost = out.spread + out.commission + out.tax + out.fixed;
-    out.net = dir === "buy" ? res.total + out.cost : res.total - out.cost;
+    out.net = dir === "buy" ? res.total + out.cost : res.total >= 0 ? Math.max(0, res.total - out.cost) : res.total - out.cost;
     out.pct = out.cost / F;
     return out;
   }

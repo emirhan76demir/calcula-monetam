@@ -258,7 +258,7 @@ test("applyFees output stays finite for ordinary and invalid fee values", () => 
   }
 });
 
-test("applyFees with infinite fee inputs stays finite", { todo: "Infinity in a fee field yields an infinite cost" }, () => {
+test("applyFees with infinite fee inputs stays finite", () => {
   const res = conv(80, "GBP", "TRY");
   allFinite(fees(res, { spread: Infinity, commission: 1, fixed: 0, tax: 0 }, "sell", "TRY"));
   allFinite(fees(res, { spread: 1, commission: 1, fixed: Infinity, tax: 0 }, "sell", "TRY"));
@@ -355,19 +355,19 @@ test("percentages of 100 or more give a finite non-negative cost", () => {
   }
 });
 
-test("a spread above 200 percent never makes the sell cost negative", { todo: "sell commission base (F minus spread) goes negative, so cost is negative for spread 1000" }, () => {
+test("a spread above 200 percent never makes the sell cost negative", () => {
   const res = conv(100, "USD", "TRY");
   const f = fees(res, { spread: 1000, commission: 1000, fixed: 0, tax: 1000 }, "sell", "TRY");
   assert.ok(f.cost >= 0, "cost " + f.cost);
 });
 
-test("selling with commission and tax above 100 percent never yields negative proceeds", { todo: "applyFees does not clamp sell net at zero" }, () => {
+test("selling with commission and tax above 100 percent never yields negative proceeds", () => {
   const res = conv(100, "USD", "TRY");
   const f = fees(res, { spread: 0, commission: 100, fixed: 0, tax: 50 }, "sell", "TRY");
   assert.ok(f.net >= 0, "net " + f.net);
 });
 
-test("selling with a fixed fee above the amount does not return a negative net", { todo: "applyFees does not clamp sell net at zero" }, () => {
+test("selling with a fixed fee above the amount does not return a negative net", () => {
   const res = conv(1, "USD", "TRY");
   const f = fees(res, { spread: 0, commission: 0, fixed: 1000, tax: 0 }, "sell", "TRY");
   assert.ok(f.net >= 0, "net " + f.net);
