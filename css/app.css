@@ -558,6 +558,8 @@ h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .srcs .vl { min-width: 6.5em; text-align: end; font-weight: 500; }
 .srcs .off .nm, .srcs .off .vl, .srcs .na .vl { color: var(--muted); font-weight: 400; }
 .srcs .dev { border-bottom: 0; }
+.srcs li.out { opacity: .55; }
+.srcs li.out .vl { text-decoration: line-through; }
 .src-pair + .src-pair { margin-top: 22px; }
 .src-pair h4 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); }
 .src-pair .block-head { margin-bottom: 4px; }

@@ -760,19 +760,23 @@
     ok.forEach((s) => Object.keys(s.R).forEach((c) => codes.add(c)));
     const R = {};
     const spread = {};
+    const dropped = {};
     codes.forEach((c) => {
       let vals = ok.map((s) => s.R[c]).filter((v) => v > 0 && isFinite(v));
       if (!vals.length) return;
       if (vals.length >= 3) {
         const m0 = median(vals);
         const kept = vals.filter((v) => Math.abs(v / m0 - 1) <= MAX_DEV);
+        if (kept.length && kept.length < vals.length) {
+          dropped[c] = ok.filter((s) => s.R[c] > 0 && isFinite(s.R[c]) && Math.abs(s.R[c] / m0 - 1) > MAX_DEV).map((s) => s.id);
+        }
         if (kept.length) vals = kept;
       }
       R[c] = median(vals);
       spread[c] = vals.length > 1 ? (Math.max.apply(null, vals) - Math.min.apply(null, vals)) / R[c] : 0;
     });
     R.USD = 1;
-    return { R, spread, codes: Object.keys(R) };
+    return { R, spread, dropped, codes: Object.keys(R) };
   }
 
   function pairQuotes(sources, from, to) {

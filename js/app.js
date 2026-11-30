@@ -1017,7 +1017,8 @@
       if (!src.R[to] && !metal) return;
       const rt = src.R[to] || merged.R[to];
       if (!rt) return;
-      out.push({ id: src.id, name: src.name, v: rt / src.R[from], cross: !src.R[to] });
+      const gone = (merged.dropped || {});
+      out.push({ id: src.id, name: src.name, v: rt / src.R[from], cross: !src.R[to], out: [from, to].some((c) => (gone[c] || []).includes(src.id)) });
     });
     return out;
   }
@@ -1032,9 +1033,10 @@
     const list = froms.filter((c, i) => c !== to && froms.indexOf(c) === i && merged.R[c]);
     if (!list.length) list.push(to === "USD" ? "EUR" : "USD");
     $("src-list").innerHTML = list.map((from, i) => sourceBlock(srcs, from, to, i === 0)).join("");
-    const used = new Set();
-    list.forEach((from) => quotesFor(srcs, from, to).forEach((x) => used.add(x.id)));
-    const idle = srcs.filter((src) => !src.ok);
+    const pairs = list.map((from) => [from, to]);
+    const has = (src) => src.id === "goldapi" ? pairs.some((p) => p.some((c) => ["gold", "silver"].includes(metalKind(c)))) :
+      src.id === "tcmb" ? pairs.some((p) => p.every((c) => metalKind(c) === "fiat")) : true;
+    const idle = srcs.filter((src) => !src.ok && has(src));
     if (idle.length) {
       $("src-list").insertAdjacentHTML("beforeend", '<ul class="srcs idle">' + idle.map((src) =>
         '<li class="off"><span class="nm">' + esc(src.name) + '</span><span class="tm"></span><span class="vl">' + esc(t("failed")) + "</span></li>").join("") + "</ul>");
@@ -1042,7 +1044,8 @@
   }
 
   function sourceBlock(srcs, from, to, primary) {
-    const q = quotesFor(srcs, from, to);
+    const all0 = quotesFor(srcs, from, to);
+    const q = all0.filter((x) => !x.out);
     const mid = merged.R[to] / merged.R[from];
     const ownV = CM.pairRate(ownPairs(), from, to);
     const mine = ownV > 0;
@@ -1080,10 +1083,10 @@
     }
     const dev = q.length > 1 ? (Math.max.apply(null, q.map((x) => x.v)) - Math.min.apply(null, q.map((x) => x.v))) / mid : 0;
     let html = mine ? '<li class="own"><span class="nm">' + esc(t("ownRate")) + '</span><span class="tm">' + esc(isFinite(mid) && mid > 0 ? pct(eff / mid - 1) : "") + '</span><span class="vl">' + esc(rate(eff)) + "</span></li>" : "";
-    html += q.map((x) => {
+    html += all0.sort((a, b) => a.out - b.out).map((x) => {
       const src = srcs.find((y) => y.id === x.id);
-      const time = src && src.time ? ago(src.time) : "";
-      return '<li' + (x.cross ? ' title="USD"' : "") + '><span class="nm">' + esc(x.name) + '</span><span class="tm">' + esc(time) + '</span><span class="vl">' + esc(rate(x.v)) + "</span></li>";
+      const time = x.out ? t("outlier") : src && src.time ? ago(src.time) : "";
+      return '<li' + (x.cross ? ' title="USD"' : "") + (x.out ? ' class="out"' : "") + '><span class="nm">' + esc(x.name) + '</span><span class="tm">' + esc(time) + '</span><span class="vl">' + esc(rate(x.v)) + "</span></li>";
     }).join("");
     if (q.length > 1) html += '<li class="dev"><span class="nm">' + esc(t("spreadAmong")) + '</span><span class="tm"></span><span class="vl">± ' + esc(pct(dev / 2, 3)) + "</span></li>";
     return '<div class="src-pair"><div class="block-head"><h4>' + esc(t("rateOf", codeLabel(from))) + " " + esc(money(eff, to)) + "</h4></div>" + rail + '<ul class="srcs">' + html + "</ul></div>";

@@ -626,8 +626,10 @@ test("merge drops a source that deviates more than 5 percent", () => {
   const src = (id, tr) => ({ id, ok: true, R: { USD: 1, TRY: tr } });
   const m = CM.merge([src("a", 50), src("b", 50.2), src("c", 50.4), src("d", 80)]);
   near(m.R.TRY, 50.2);
+  assert.deepEqual(m.dropped, { TRY: ["d"] });
   const two = CM.merge([src("a", 50), src("d", 80)]);
   near(two.R.TRY, 65);
+  assert.deepEqual(two.dropped, {});
 });
 
 test("turkish gold coins and karat grams", () => {
