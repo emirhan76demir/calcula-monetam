@@ -60,7 +60,19 @@
   if (s.dir !== "buy") s.dir = "sell";
   if (!s.custom || typeof s.custom !== "object") s.custom = Object.assign({}, CM.PROFILES.bank);
   if (typeof s.target !== "string" || !/^[A-Z]{3,5}$/.test(s.target)) s.target = detectTarget(s.lang);
-  if (typeof s.text !== "string" || Object.keys(L).some((k) => s.text === L[k].examples.join("\n"))) s.text = "";
+  const isExample = (x) => Object.keys(L).some((k) => x === L[k].examples.join("\n"));
+  if (typeof s.text !== "string" || isExample(s.text)) s.text = "";
+  const sheetIds = new Set();
+  s.sheets = (Array.isArray(s.sheets) ? s.sheets : []).filter((x) => x && typeof x.t === "string").map((x) => {
+    let id = typeof x.id === "string" && x.id ? x.id.slice(0, 24) : "";
+    while (!id || sheetIds.has(id)) id = Math.random().toString(36).slice(2, 8);
+    sheetIds.add(id);
+    return { id, n: typeof x.n === "string" ? x.n.slice(0, 30) : "", t: isExample(x.t) ? "" : x.t };
+  }).slice(0, 50);
+  if (!s.sheets.length) s.sheets = [{ id: "s1", n: "", t: s.text }];
+  if (!s.sheets.some((x) => x.id === s.sheet)) s.sheet = s.sheets[0].id;
+  s.text = s.sheets.find((x) => x.id === s.sheet).t;
+  s.hist = (Array.isArray(s.hist) ? s.hist : []).filter((x) => typeof x === "string" && x.trim() && x.length <= 300).slice(0, 50);
   if (!Array.isArray(s.rates)) s.rates = [];
   s.rates = s.rates.filter((r) => r && typeof r.from === "string" && typeof r.to === "string").map((r) => ({ from: r.from, to: r.to, v: +r.v || 0, on: r.on !== false }));
   if (!s.usage || typeof s.usage !== "object" || Array.isArray(s.usage)) s.usage = {};
@@ -94,9 +106,12 @@
   const CHIP_BASE = ["USD", "EUR", "GBP", "TRY", "CHF", "JPY", "RUB", "CNY"];
   const CHIP_TAIL = ["GAU", "GAG", "BTC"];
 
+  const persisted = () => (shared ? savedText : s.text);
+  const curSheet = () => s.sheets.find((x) => x.id === s.sheet) || s.sheets[0];
   const save = () => {
+    curSheet().t = persisted();
     const o = Object.assign({}, s);
-    if (shared) o.text = savedText;
+    o.text = persisted();
     if (keepLang) o.lang = keepLang;
     store.set("cm.v1", o);
   };
@@ -674,10 +689,155 @@
     document.title = (v ? qExpr + " = " + v : qExpr) + " · Calcula Monetam";
   }
 
+  function plainTitle() {
+    if (qExpr) return;
+    const v = s.sheets.length > 1 && !shared ? sheetName(curSheet()) + " · Calcula Monetam" : baseTitle;
+    if (document.title !== v) document.title = v;
+  }
+
   function clearTitle() {
-    if (!qExpr) return;
     qExpr = "";
-    document.title = baseTitle;
+    plainTitle();
+  }
+
+  const sheetName = (sh) => sh.n || t("sheetN", s.sheets.indexOf(sh) + 1);
+  const slug = (x) => x.toLowerCase().replace(/[^\p{L}\d]+/gu, "-").replace(/^-+|-+$/g, "");
+
+  let histBase = [];
+  let histT = 0;
+  const histLines = (x) => x.split("\n").map((l) => l.trim()).filter((l) => l.length > 1 && l.length <= 300);
+
+  function histReset() {
+    clearTimeout(histT);
+    histBase = histLines(persisted());
+  }
+
+  function histCommit() {
+    clearTimeout(histT);
+    const cur = histLines(persisted());
+    const left = new Map();
+    cur.forEach((l) => left.set(l, (left.get(l) || 0) + 1));
+    const gone = [];
+    const carry = [];
+    histBase.forEach((b) => {
+      if (left.get(b) > 0) left.set(b, left.get(b) - 1);
+      else if (cur.some((c) => c.startsWith(b))) return;
+      else if (cur.some((c) => b.startsWith(c))) carry.push(b);
+      else gone.push(b);
+    });
+    histBase = cur.filter((c) => !carry.some((b) => b.startsWith(c))).concat(carry);
+    if (!gone.length) return;
+    const add = [...new Set(gone.reverse())];
+    s.hist = add.concat(s.hist.filter((x) => !add.includes(x))).slice(0, 50);
+    save();
+    renderHistBtn();
+  }
+
+  function renderHistBtn() {
+    $("hist-btn").hidden = !s.hist.length;
+    if (!s.hist.length && !$("hist-menu").hidden) showHist(false);
+  }
+
+  function showHist(on) {
+    if (on) {
+      histCommit();
+      if (!s.hist.length) return;
+      showSheets(false);
+      $("hist-list").innerHTML = s.hist.map((x, i) => '<li><button type="button" role="menuitem" data-n="' + i + '" dir="ltr">' + esc(x) + "</button></li>").join("");
+    }
+    $("hist-menu").hidden = !on;
+    $("hist-btn").setAttribute("aria-expanded", String(on));
+    if (on) $("hist-list").querySelector("button").focus();
+  }
+
+  function renderSheets() {
+    const many = s.sheets.length > 1;
+    const sh = curSheet();
+    $("sheet-name").textContent = many ? sheetName(sh) : "";
+    $("sheet-btn").classList.toggle("solo", !many);
+    $("sheet-btn").title = t("sheets");
+    $("sheet-list").innerHTML = s.sheets.map((x) =>
+      '<li><button type="button" role="menuitemradio" aria-checked="' + (x === sh) + '" data-id="' + esc(x.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>' + esc(sheetName(x)) + "</span></button></li>").join("");
+    $("sheet-del").disabled = !many;
+    plainTitle();
+  }
+
+  function sheetMode(m) {
+    const menu = $("sheet-menu");
+    menu.dataset.mode = m || "";
+    $("sheet-form").hidden = m !== "rename";
+    $("sheet-ask").hidden = m !== "delete";
+    $("sheet-acts").hidden = !!m;
+    if (m === "rename") {
+      const inp = $("sheet-input");
+      inp.value = sheetName(curSheet());
+      inp.focus();
+      inp.select();
+    } else if (m === "delete") {
+      $("sheet-ask-t").textContent = t("sheetDelAsk", sheetName(curSheet()));
+      $("sheet-no").focus();
+    }
+  }
+
+  function showSheets(on, focusList) {
+    if (on) { showHist(false); renderSheets(); sheetMode(""); }
+    $("sheet-menu").hidden = !on;
+    $("sheet-btn").setAttribute("aria-expanded", String(on));
+    if (on && focusList !== false) ($("sheet-list").querySelector('[aria-checked="true"]') || $("sheet-list").querySelector("button")).focus();
+  }
+
+  function switchSheet(id, keep) {
+    const next = s.sheets.find((x) => x.id === id);
+    if (!next || (next.id === s.sheet && !shared)) return;
+    histCommit();
+    if (!keep) curSheet().t = persisted();
+    shared = false;
+    s.sheet = next.id;
+    s.text = next.t;
+    savedText = s.text;
+    clearTitle();
+    closeAc();
+    const ta = $("input");
+    ta.value = s.text;
+    ta.scrollTop = 0;
+    active = 0;
+    lastVal = "";
+    histKey = "";
+    histReset();
+    save();
+    if (s.tab !== "calc") setTab("calc");
+    renderSheets();
+    recalc();
+    renderTitle();
+  }
+
+  function newSheet() {
+    let k = s.sheets.length + 1;
+    const used = new Set(s.sheets.map(sheetName));
+    while (used.has(t("sheetN", k))) k++;
+    const sh = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: t("sheetN", k), t: "" };
+    s.sheets.push(sh);
+    switchSheet(sh.id);
+    showSheets(true, false);
+    sheetMode("rename");
+  }
+
+  function renameSheet(name) {
+    const n = name.replace(/\s+/g, " ").trim().slice(0, 30);
+    if (n) curSheet().n = n;
+    save();
+    renderSheets();
+    sheetMode("");
+    $("sheet-list").querySelector('[aria-checked="true"]').focus();
+  }
+
+  function deleteSheet() {
+    if (s.sheets.length < 2) return;
+    const i = s.sheets.indexOf(curSheet());
+    histCommit();
+    s.sheets.splice(i, 1);
+    switchSheet(s.sheets[Math.min(i, s.sheets.length - 1)].id, true);
+    showSheets(true);
   }
 
   async function copyText(txt) {
@@ -1236,13 +1396,14 @@
       }
       rows.push([String(i + 1), csvCell(line, true), mid, net, cur, csvCell(kind, true)]);
     });
-    download("calcula-monetam-" + stamp(new Date()) + ".csv", rows);
+    const nm = shared ? "" : slug(s.sheets.length > 1 || curSheet().n ? sheetName(curSheet()) : "");
+    download("calcula-monetam-" + (nm ? nm + "-" : "") + stamp(new Date()) + ".csv", rows);
   }
 
   function exportWallet() {
     const rows = [[t("csvDate"), t("csvCur"), t("csvAmount"), t("walletNote").replace(/\s*[(（].*$/, "")].map((x) => csvCell(x, true))];
     s.wallet.forEach((x) => rows.push([stamp(new Date(x.t), true), x.c, csvNum(x.a), csvCell(x.n, true)]));
-    download("calcula-monetam-" + t("wallet").toLowerCase().replace(/[^\p{L}\d]+/gu, "-") + "-" + stamp(new Date()) + ".csv", rows);
+    download("calcula-monetam-" + slug(t("wallet")) + "-" + stamp(new Date()) + ".csv", rows);
   }
 
   function printSheet() {
@@ -1252,6 +1413,7 @@
     if (fe.commission) parts.push(t("commission") + " %" + fe.commission);
     if (fe.fixed) parts.push(t("fixed") + " " + fe.fixed);
     if (fe.tax) parts.push(t("tax") + " %" + fe.tax);
+    if (!shared && s.sheets.length > 1) parts.unshift(sheetName(curSheet()));
     $("print-meta").textContent = "Calcula Monetam · " + parts.join(" · ");
     if (s.tab !== "calc") setTab("calc");
     setTimeout(() => window.print(), 50);
@@ -1299,12 +1461,13 @@
     $("var-name").placeholder = t("varName");
     renderCheat();
     baseTitle = t("docTitle");
-    if (!qExpr) document.title = baseTitle;
+    renderSheets();
     const md = document.querySelector('meta[name="description"]');
     if (md) md.content = t("docDesc");
     $("report").hidden = !/^https:\/\//.test(CFG.issuesUrl || "");
     if (!$("report").hidden) $("report").href = reportHref("");
     $("var-name").setAttribute("aria-label", t("varName"));
+    $("sheet-input").setAttribute("aria-label", t("sheetName"));
     const about = document.querySelector(".about");
     if (about) about.hidden = s.lang !== "tr";
   }
@@ -1522,6 +1685,8 @@
       }
       clearTimeout(saveT);
       saveT = setTimeout(save, 300);
+      clearTimeout(histT);
+      histT = setTimeout(histCommit, 2000);
     });
     ta.addEventListener("compositionstart", () => { composing = true; closeAc(); });
     ta.addEventListener("compositionend", () => { composing = false; updateAc(); });
@@ -1610,7 +1775,64 @@
       showVar(false);
       addLine(n + " = ");
     });
-    ta.addEventListener("blur", closeAc);
+    ta.addEventListener("blur", () => { closeAc(); histCommit(); });
+    $("sheet-btn").addEventListener("click", () => showSheets($("sheet-menu").hidden));
+    $("sheet-btn").addEventListener("keydown", (e) => { if (e.key === "ArrowDown" && $("sheet-menu").hidden) { e.preventDefault(); showSheets(true); } });
+    $("sheet-list").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-id]");
+      if (!b) return;
+      showSheets(false);
+      switchSheet(b.dataset.id);
+      if (matchMedia("(min-width: 761px)").matches) ta.focus();
+    });
+    $("sheet-acts").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-x]");
+      if (!b) return;
+      if (b.dataset.x === "new") newSheet();
+      else sheetMode(b.dataset.x);
+    });
+    $("sheet-form").addEventListener("submit", (e) => { e.preventDefault(); renameSheet($("sheet-input").value); });
+    $("sheet-no").addEventListener("click", () => { sheetMode(""); $("sheet-list").querySelector('[aria-checked="true"]').focus(); });
+    $("sheet-yes").addEventListener("click", deleteSheet);
+    $("sheet-menu").addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        if ($("sheet-menu").dataset.mode) { sheetMode(""); $("sheet-list").querySelector('[aria-checked="true"]').focus(); }
+        else { showSheets(false); $("sheet-btn").focus(); }
+        return;
+      }
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.target.tagName === "INPUT") return;
+      const items = [...$("sheet-menu").querySelectorAll("button:not([disabled])")].filter((b) => b.offsetParent);
+      const i = items.indexOf(document.activeElement);
+      e.preventDefault();
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    });
+    $("hist-btn").addEventListener("click", () => showHist($("hist-menu").hidden));
+    $("hist-list").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-n]");
+      if (!b) return;
+      const line = s.hist[+b.dataset.n];
+      showHist(false);
+      if (line == null) return;
+      const v = ta.value;
+      const pre = v.trim() && !/\n\s*$/.test(v) ? "\n" : "";
+      insertAt(pre + line, v.length, v.length, true, true);
+    });
+    $("hist-clear").addEventListener("click", () => { s.hist = []; save(); renderHistBtn(); ta.focus(); });
+    $("hist-menu").addEventListener("keydown", (e) => {
+      const items = [...$("hist-menu").querySelectorAll("button")];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); showHist(false); $("hist-btn").focus(); }
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!$("sheet-menu").hidden && !e.target.closest(".sheets")) showSheets(false);
+      if (!$("hist-menu").hidden && !e.target.closest(".hist")) showHist(false);
+    });
+    document.querySelector(".sheets").addEventListener("focusout", (e) => { if (!$("sheet-menu").hidden && !(e.relatedTarget && e.relatedTarget.closest(".sheets"))) showSheets(false); });
+    document.querySelector(".hist").addEventListener("focusout", (e) => { if (!$("hist-menu").hidden && !(e.relatedTarget && e.relatedTarget.closest(".hist"))) showHist(false); });
+    window.addEventListener("pagehide", histCommit);
     ta.addEventListener("pointerdown", closeAc);
     ta.addEventListener("click", clickFix);
     $("ac").addEventListener("pointerdown", (e) => e.preventDefault());
@@ -1815,7 +2037,7 @@
       fitRaf = requestAnimationFrame(fitChips);
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitChips);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && stale()) refresh(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) histCommit(); else if (stale()) refresh(); });
     setInterval(() => { if (!document.hidden) { if (stale()) refresh(); else renderStatus(); } }, 60000);
   }
 
@@ -1828,7 +2050,10 @@
     $("input").setAttribute("aria-autocomplete", "list");
     $("input").setAttribute("aria-controls", "ac");
     window.addEventListener("hashchange", () => {
+      histCommit();
       if (!loadShare()) return;
+      histReset();
+      renderSheets();
       clearTitle();
       $("input").value = s.text;
       histKey = "";
@@ -1838,6 +2063,8 @@
     applyLang();
     fillStatic();
     $("input").value = s.text;
+    histReset();
+    renderHistBtn();
     bind();
     renderAll();
     setTab(s.tab);
