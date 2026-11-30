@@ -33,6 +33,8 @@ Rates are the median of five free sources, and every result also shows what you 
 - Open `index.html`. No install, server or build step.
 - To share it, copy the folder as is.
 - Hosted on any static host (GitHub Pages, Netlify, Cloudflare Pages), it can be installed as an app and works offline.
+- **Worksheets and history:** Split calculations into named sheets. Lines you delete or replace can be restored from History.
+- **Mobile:** A bottom bar switches between Calculations and My wallet; while typing, the result sits just above the keyboard.
 
 ## Writing
 

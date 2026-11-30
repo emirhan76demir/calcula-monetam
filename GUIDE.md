@@ -47,6 +47,8 @@ If the app is published on a website, you can install it on your phone or deskto
 
 On a phone, the left panel opens from the settings button at the top right.
 
+On a phone, a bar at the bottom switches between **Calculations** and **My wallet**. While you type, a slim bar above the keyboard shows the current result; tap it to jump to the details. **Sources**, the **Last 30 days** chart and the intro section start collapsed; tap their headings to open them.
+
 ---
 
 ## 3. Writing calculations
@@ -132,13 +134,28 @@ food: 25 eur * 5
 
 A line starting with `#` is a note or heading; the **+ Note** button adds one and you can write anything in it. A word ending in a colon, like `hotel:`, is a label and doesn't affect the calculation.
 
+### Worksheets
+
+You can work on one sheet, or split your calculations into several named sheets. The pill button next to the tabs (on phones, above the editor) shows the active sheet's name and opens a menu:
+
+- **Switch:** Pick a sheet from the list to go to it.
+- **New sheet:** Adds an empty sheet.
+- **Rename:** Changes the active sheet's name.
+- **Delete sheet:** Asks first. The last remaining sheet cannot be deleted.
+
+CSV export and printing use the active sheet only.
+
 ### Entering units without typing them
 
 - **Quick buttons:** The USD, EUR, TRY, g gold, BTC and other buttons above the editor insert the unit at the caret. The ones you use most move to the front over time. Every other currency is in the **More…** list.
 - **Autocomplete:** Suggestions appear after a couple of letters (`do` → dollar, `go` → gold). Use the arrow keys, then **Enter** or **Tab** to insert; **Esc** closes the list. Your variables are suggested too.
-- **Syntax (?):** The **?** button at the top right of the editor lists every way of writing a calculation, with examples. Click one to add it to the editor as a new line.
+- **Syntax (?):** The **?** button at the top right of the editor lists every way of writing a calculation, with examples. Click one to add it to the editor as a new line. On wide screens the button is labelled **How to write?**. When the editor is empty, the right panel shows three clickable examples.
 
 Insertions can be undone with **Ctrl+Z**.
+
+### History
+
+Lines you delete or replace are kept in **History**. Once there is something in it, a **History** button appears next to **+ Variable** and **+ Note**. The list holds up to 50 lines; click one to add it back to the active sheet. **Clear history** empties the list.
 
 ### Spelling check
 
@@ -183,6 +200,8 @@ The values in the profiles are examples. Changing any field switches the profile
 
 Fees apply only to the part **converted** into the target currency. On the line `100 try + 10 usd`, only the 10 dollars are charged.
 
+Percentage fields (spread, commission, tax) are limited to 0–100%. When selling, the amount you receive never goes below zero.
+
 ### Working backwards: "How much do I need?"
 
 Add the word `net` to a line and the app solves it in reverse:
@@ -202,7 +221,8 @@ Spread, commission, fixed fee and tax are all taken into account.
 
 - **Breakdown** (the coloured bar): Each currency's share of the result. Hatched parts are negative.
 - **Fee list:** Starts from the mid rate and lists each fee. **Lost to fees** shows the total loss, also as a percentage.
-- **Sources:** Each source's rate, how long ago it updated and how far the sources disagree. The double line on the rail is the median.
+- **How was this calculated?:** A collapsible section under the fee list shows each fee step with the real numbers.
+- **Sources:** Each source's rate, how long ago it updated and how far the sources disagree. The double line on the rail is the median. A source more than 5% away from the others is shown faded with *outlier, not used* and left out of the median. Unreachable sources are listed at the bottom. Sources that do not cover the currency pair are not shown.
 - **Last 30 days:** The rate's trend. Move over the chart to see dated values.
 
 The copy button at the top right copies the large figure.
@@ -216,6 +236,8 @@ To calculate with the rate your bank or exchange office quotes:
 1. Press **Set your rate** in the right panel. The pair you are looking at is added to the table with the current rate.
 2. In **Your rates** in the left panel, correct the value, e.g. `1 USD = 49.80 TRY`.
 3. Calculations update immediately. In Sources, the **Your rate** row shows how far your rate is from the market median.
+
+A one-time tip suggests entering your bank's rate under **Your rates**.
 
 Good to know:
 
@@ -245,7 +267,7 @@ Like everything else, your wallet is stored only in your browser. The total uses
 - **Theme:** Chosen at the bottom of the left panel: **Moneta** (coin cabinet), **Tabula** (exchange-office board), **Spectra** (dark, with the source rail in front), **Tessera** (airline ticket coupon) and **Pura** (plain, classic). You can also add `?theme=tabula` to the address.
 - **Language:** Türkçe, English, Русский, 中文, Español, Deutsch, Français, العربية, 日本語, Português. The language also sets the number format. It doesn't matter which language you write currency names in; all are recognised.
 - **Sharing:** When the app is published on a website, the link button above the editor copies a link containing your calculations. Whoever opens it sees the same lines; their own saved work is not deleted.
-- **Export:** The download button above the editor has three options. **Calculations (CSV)** writes every line with its mid-market and after-fees amount to a file that opens in Excel. **My wallet (CSV)** downloads your wallet activity. **Print / PDF** prints the worksheet with the date and fee settings; choose "Save as PDF" in the print dialog. Files are created on your device and sent nowhere.
+- **Export:** The download button above the editor has three options. **Calculations (CSV)** writes every line with its mid-market and after-fees amount to a file that opens in Excel. **My wallet (CSV)** downloads your wallet activity. **Print / PDF** prints the worksheet with the date and fee settings; choose "Save as PDF" in the print dialog. Calculations (CSV) and Print / PDF use only the active worksheet. Files are created on your device and sent nowhere.
 - **Report a translation error:** The link under the language picker opens a ready-made report form on GitHub. Select the wrong text on the page first and it is filled in for you. A GitHub account is needed to send it.
 
 ---

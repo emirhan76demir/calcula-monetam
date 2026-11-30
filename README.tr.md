@@ -20,6 +20,8 @@ maaş * 12 kaç dolar
 - `index.html` dosyasını çift tıklayarak açın. Kurulum, sunucu ya da internetten başka bir şey gerekmez.
 - Başkasıyla paylaşmak için klasörü olduğu gibi kopyalayın veya zipleyin.
 - Bir web sunucusunda yayınlandığında (ör. GitHub Pages, Netlify, Cloudflare Pages) tarayıcının "Uygulamayı yükle" seçeneğiyle masaüstüne ya da telefona kurulabilir ve çevrimdışı açılır.
+- **Hesap sayfaları ve geçmiş:** Hesaplarınızı adlandırılmış sayfalara ayırın. Sildiğiniz ya da değiştirdiğiniz satırlar Geçmiş listesinden geri eklenebilir.
+- **Telefon:** Alt çubuktan Hesaplar ve Kasam arasında geçiş yapılır; yazarken sonuç klavyenin üstünde görünür.
 
 ## Yazım
 

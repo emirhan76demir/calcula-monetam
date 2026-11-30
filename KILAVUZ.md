@@ -47,6 +47,8 @@ Uygulama bir web sitesinde yayınlanmışsa tarayıcınızın **Uygulamayı yük
 
 Telefonda sol panel, sağ üstteki ayar düğmesiyle açılır.
 
+Telefonda ekranın altındaki çubuk **Hesaplar** ile **Kasam** arasında geçiş yapar. Yazarken klavyenin üstünde ince bir çubuk o satırın sonucunu gösterir; dokunursanız ayrıntıya geçersiniz. **Kaynaklar**, **Son 30 gün** grafiği ve tanıtım bölümü telefonda ilk açılışta kapalıdır; başlığına dokunarak açılırlar.
+
 ---
 
 ## 3. Hesap yazmak
@@ -132,13 +134,28 @@ yemek: 25 eur * 5
 
 `#` ile başlayan satır not ya da başlıktır; **+ Not** düğmesi böyle bir satır ekler ve içine istediğinizi yazabilirsiniz. `otel:` gibi iki nokta üst üsteyle biten sözcük etikettir; hesabı etkilemez.
 
+### Hesap sayfaları
+
+Hesaplarınızı tek bir sayfada yazabilir ya da konuya göre birden çok adlandırılmış sayfaya bölebilirsiniz. Sekmelerin yanındaki hap biçimli düğme (telefonda editörün üstünde) aktif sayfanın adını gösterir ve bir menü açar:
+
+- **Sayfa listesi:** Bir sayfaya tıklayarak ona geçersiniz.
+- **Yeni sayfa:** Boş bir sayfa ekler.
+- **Yeniden adlandır:** Aktif sayfanın adını değiştirir.
+- **Sayfayı sil:** Önce onay ister. Son kalan sayfa silinemez.
+
+CSV dışa aktarma ve yazdırma yalnızca aktif sayfayı kullanır.
+
 ### Birimleri yazmadan girmek
 
 - **Hızlı butonlar:** Editörün üstündeki USD, EUR, TRY, gr altın, BTC gibi düğmeler, birimi imlecin olduğu yere ekler. En çok kullandıklarınız zamanla öne geçer. Diğer tüm birimler **Diğer…** listesindedir.
 - **Otomatik tamamlama:** Birkaç harf yazınca öneriler açılır (`do` → dolar, `al` → altın). Ok tuşlarıyla seçip **Enter** ya da **Tab** ile ekleyin, **Esc** ile kapatın. Tanımladığınız değişkenler de önerilir.
-- **Söz dizimi (?):** Editörün sağ üstündeki **?** düğmesi bütün yazım biçimlerini örnekleriyle gösterir. Bir örneğe tıklarsanız editöre yeni satır olarak eklenir.
+- **Söz dizimi (?):** Editörün sağ üstündeki **?** düğmesi bütün yazım biçimlerini örnekleriyle gösterir. Bir örneğe tıklarsanız editöre yeni satır olarak eklenir. Geniş ekranda düğmenin yanında **Nasıl yazılır?** yazısı görünür. Editör boşken sağ panel tıklanabilir üç örnek gösterir.
 
 Eklemeleri **Ctrl+Z** ile geri alabilirsiniz.
+
+### Geçmiş
+
+Sildiğiniz ya da üzerine yazdığınız satırlar **Geçmiş** listesinde saklanır. Liste dolu olduğunda **+ Değişken** ve **+ Not** düğmelerinin yanında **Geçmiş** düğmesi belirir. Listede en fazla 50 satır bulunur; birine tıklarsanız satır aktif sayfaya geri eklenir. **Geçmişi temizle** listeyi boşaltır.
 
 ### Yazım denetimi
 
@@ -185,6 +202,8 @@ Profillerdeki oranlar örnektir. Herhangi bir kutuyu değiştirdiğinizde profil
 
 Masraflar yalnızca hedef para birimine **çevrilen** kısma uygulanır. `100 tl + 10 usd` satırında yalnızca 10 dolarlık kısım masraf görür.
 
+Yüzde alanları (makas, komisyon, vergi) 0 ile 100 arasında tutulur. Satışta eline geçen tutar hiçbir zaman eksiye düşmez.
+
 ### Ters hesap: "Elime ne kadar geçmesi lazım?"
 
 Satıra `net` kelimesini eklerseniz uygulama hesabı tersten yapar:
@@ -204,7 +223,8 @@ Makas, komisyon, sabit ücret ve vergi hesaba katılır.
 
 - **Bileşim:** Satırdaki her para biriminin sonuca katkısı. Çizgili parçalar eksi değerlerdir.
 - **Döküm:** Orta kurdan başlayıp her masraf kalemini gösterir; **Masrafa giden** satırı toplam kaybı tutar ve yüzde olarak verir.
-- **Kaynaklar:** Her kaynağın verdiği kur, ne kadar önce güncellendiği ve kaynaklar arasındaki fark. Raydaki çift çizgi ortancadır.
+- **Nasıl hesaplandı?:** Masraf dökümünün altındaki açılır bölüm her masraf adımını gerçek sayılarla gösterir.
+- **Kaynaklar:** Her kaynağın verdiği kur, ne kadar önce güncellendiği ve kaynaklar arasındaki fark. Raydaki çift çizgi ortancadır. Diğer kaynaklardan %5'ten fazla uzak bir kaynak soluk gösterilir ve **aykırı, hesaba katılmadı** yazar. Ulaşılamayan kaynaklar listenin altında sıralanır. Çifti kapsamayan kaynaklar gösterilmez.
 - **Son 30 gün:** Kurun seyri. Grafiğin üzerinde gezinerek tarihli değerleri görebilirsiniz.
 
 Sağ üstteki kopyala düğmesi, büyük rakamı panoya kopyalar.
@@ -218,6 +238,8 @@ Bankanızın ya da büronuzun size söylediği kurla hesap yapmak için:
 1. Sağ paneldeki **Kendi kurunu gir** düğmesine basın. O an baktığınız kur çifti, güncel kurla birlikte tabloya eklenir.
 2. Sol paneldeki **Kendi kurların** bölümünde değeri düzeltin, örneğin `1 USD = 49,80 TRY`.
 3. Hesaplar hemen bu kurla güncellenir. Kaynaklar bölümünde **Senin kurun** satırı, kurunuzun piyasa ortancasından yüzde kaç saptığını gösterir.
+
+Uygulama, bankanızın kurunu **Kendi kurların** bölümüne girmenizi öneren tek seferlik bir ipucu gösterir.
 
 Bilmeniz gerekenler:
 
@@ -247,7 +269,7 @@ Kasan da diğer her şey gibi yalnızca tarayıcında saklanır. Toplam değer, 
 - **Tema:** Sol panelin altından seçilir. **Moneta** (madeni para dolabı), **Tabula** (döviz bürosu panosu), **Spectra** (koyu, kaynak rayı öne çıkan), **Tessera** (uçak bileti kuponu) ve **Pura** (sade, klasik). Adres çubuğuna `?theme=tabula` ekleyerek de seçebilirsiniz.
 - **Dil:** Türkçe, English, Русский, 中文, Español, Deutsch, Français, العربية, 日本語, Português. Seçtiğiniz dil sayı biçimini de belirler. Para birimi adlarını hangi dilde yazdığınız fark etmez; hepsi tanınır.
 - **Paylaşım:** Uygulama bir web sitesinde yayınlanmışsa editörün üstündeki bağlantı düğmesi, hesaplarınızı içeren bir bağlantıyı kopyalar. Açan kişi aynı satırları görür; kendi kayıtlı hesapları silinmez.
-- **Dışa aktarma:** Editörün üstündeki indirme düğmesi üç seçenek sunar. **Hesaplar (CSV)** her satırı orta kur ve masraflar sonrası tutarla birlikte Excel'de açılabilen bir dosyaya yazar. **Kasam (CSV)** kasa hareketlerini indirir. **Yazdır / PDF** hesap sayfasını tarih ve masraf ayarlarıyla yazdırır; yazdırma penceresinde "PDF olarak kaydet" seçilebilir. Dosyalar bilgisayarınızda oluşturulur, hiçbir yere gönderilmez.
+- **Dışa aktarma:** Editörün üstündeki indirme düğmesi üç seçenek sunar. **Hesaplar (CSV)** her satırı orta kur ve masraflar sonrası tutarla birlikte Excel'de açılabilen bir dosyaya yazar. **Kasam (CSV)** kasa hareketlerini indirir. **Yazdır / PDF** hesap sayfasını tarih ve masraf ayarlarıyla yazdırır; yazdırma penceresinde "PDF olarak kaydet" seçilebilir. Hesaplar (CSV) ve Yazdır / PDF yalnızca aktif hesap sayfasını kullanır. Dosyalar bilgisayarınızda oluşturulur, hiçbir yere gönderilmez.
 - **Çeviri hatası bildir:** Sol panelde dil seçiminin altındaki bağlantı, GitHub'da hazır bir bildirim formu açar. Yanlış metni önce sayfada seçerseniz forma kendiliğinden eklenir. Bildirim göndermek için GitHub hesabı gerekir.
 
 ---
