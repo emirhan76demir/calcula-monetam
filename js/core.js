@@ -589,6 +589,7 @@
     const c = Math.max(0, +fees.commission || 0) / 100;
     const t = Math.max(0, +fees.tax || 0) / 100;
     const S = Math.abs(res.comps.filter((x) => x.c !== res.target && !x.own).reduce((a, x) => a + x.v, 0));
+    out.spreadBase = S;
     out.spread = (S * s) / 2;
     out.commission = dir === "buy" ? (F + out.spread) * c : (F - out.spread) * c;
     out.tax = F * t;
