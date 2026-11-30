@@ -67,6 +67,7 @@
   if (!Array.isArray(s.wallet)) s.wallet = [];
   s.wallet = s.wallet.filter((x) => x && typeof x.c === "string" && isFinite(+x.a) && +x.a !== 0).map((x) => ({ id: String(x.id || Math.random()), t: +x.t || Date.now(), c: x.c, a: +x.a, n: typeof x.n === "string" ? x.n.slice(0, 60) : "" }));
   if (s.tab !== "wallet") s.tab = "calc";
+  if (!s.open || typeof s.open !== "object" || Array.isArray(s.open)) s.open = {};
 
   let data = store.get("cm.rates", null);
   let merged = { R: {}, spread: {}, codes: [] };
@@ -1294,6 +1295,8 @@
     $("input").placeholder = L[s.lang].examples.join("\n");
     $("rail").setAttribute("aria-label", t("settings"));
     $("input").setAttribute("aria-label", t("editor"));
+    $("stick").setAttribute("aria-label", t("toResult"));
+    $("dock").setAttribute("aria-label", t("editor") + " / " + t("wallet"));
     $("ac").setAttribute("aria-label", t("suggestions"));
     $("ops").setAttribute("aria-label", t("ops"));
     $("var-name").placeholder = t("varName");
@@ -1395,6 +1398,71 @@
     renderWallet();
   }
 
+  const phone = matchMedia("(max-width: 760px)");
+  let typing = false;
+
+  function applyFold(el) {
+    const on = !!s.open[el.dataset.fold];
+    el.classList.toggle("shut", !on);
+    const h = el.querySelector("h3, h2");
+    if (!phone.matches) { ["role", "tabindex", "aria-expanded"].forEach((a) => h.removeAttribute(a)); return; }
+    h.setAttribute("role", "button");
+    h.tabIndex = 0;
+    h.setAttribute("aria-expanded", String(on));
+  }
+  function toggleFold(el) {
+    s.open[el.dataset.fold] = !s.open[el.dataset.fold];
+    save();
+    applyFold(el);
+  }
+  function bindFold() {
+    const els = document.querySelectorAll(".fold");
+    els.forEach((el) => {
+      const h = el.querySelector("h3, h2");
+      h.addEventListener("click", () => { if (phone.matches) toggleFold(el); });
+      h.addEventListener("keydown", (e) => {
+        if (!phone.matches || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault();
+        toggleFold(el);
+      });
+    });
+    const all = () => { els.forEach(applyFold); updateStick(); };
+    phone.addEventListener("change", all);
+    all();
+  }
+
+  function updateStick() {
+    const vv = window.visualViewport;
+    const v = $("res-val");
+    const show = phone.matches && typing && s.tab === "calc" && !$("res").hidden && !v.classList.contains("msg") && !!v.textContent;
+    $("stick").hidden = !show;
+    document.body.classList.toggle("stuck", show);
+    if (!show) return;
+    $("stick-l").textContent = $("res-label").textContent;
+    $("stick-v").textContent = v.textContent;
+    const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+    $("stick").style.setProperty("--kb", kb + "px");
+  }
+  function bindStick() {
+    const ta = $("input");
+    const vv = window.visualViewport;
+    ta.addEventListener("focus", () => { typing = true; updateStick(); });
+    ta.addEventListener("blur", () => { typing = false; updateStick(); });
+    if (vv) { vv.addEventListener("resize", updateStick); vv.addEventListener("scroll", updateStick); }
+    new MutationObserver(updateStick).observe($("result"), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    $("stick").addEventListener("pointerdown", (e) => e.preventDefault());
+    $("stick").addEventListener("click", () => {
+      ta.blur();
+      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("dock").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      setTab(b.dataset.tab);
+      window.scrollTo(0, 0);
+    });
+  }
+
   function setTab(name, focus) {
     s.tab = name === "wallet" ? "wallet" : "calc";
     const w = s.tab === "wallet";
@@ -1405,6 +1473,8 @@
     $("tab-calc").tabIndex = w ? -1 : 0;
     $("tab-wallet").tabIndex = w ? 0 : -1;
     document.querySelector(".app").classList.toggle("wallet-mode", w);
+    document.querySelectorAll("#dock button").forEach((b) => { if (b.dataset.tab === s.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    updateStick();
     save();
     if (w) renderWallet();
     else { renderEditor(); fitChips(); }
@@ -1839,6 +1909,8 @@
     fillStatic();
     $("input").value = s.text;
     bind();
+    bindFold();
+    bindStick();
     renderAll();
     setTab(s.tab);
     if (s.tab === "calc" && (fromQuery || matchMedia("(min-width: 761px)").matches)) {
